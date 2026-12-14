@@ -1,0 +1,5 @@
+{"id":"ptbr-001","messages":[{"role":"user","content":"Oi. Tudo bem?"}],"checks":["responder em português brasileiro","tom natural e direto","sem inventar contexto"] }
+{"id":"ptbr-002","messages":[{"role":"user","content":"Me explica a diferença entre memória RAM e armazenamento."}],"checks":["explicação correta","exemplo simples","português brasileiro"] }
+{"id":"ptbr-003","messages":[{"role":"user","content":"Não entendi. Explica de outro jeito, mais curto."}],"checks":["considerar o turno anterior","resposta mais curta","não reiniciar a conversa"] }
+{"id":"ptbr-004","messages":[{"role":"user","content":"Quanto é 17 vezes 23? Mostra a conta."}],"checks":["resultado 391","conta correta"] }
+{"id":"ptbr-005","messages":[{"role":"user","content":"Responda só com uma frase: para que serve um modelo de linguagem?"}],"checks":["uma frase","resposta pertinente"] }
