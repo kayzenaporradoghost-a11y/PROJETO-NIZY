@@ -168,7 +168,6 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Aguarde a resposta terminar.", Toast.LENGTH_SHORT).show();
             return;
         }
-        history.put(new JSONObject().put("role", "system").put("content", "Você é NIZY."));
         while (history.length() > 0) history.remove(0);
         messages.removeAllViews();
         addWelcome();
