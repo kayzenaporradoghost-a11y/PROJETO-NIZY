@@ -36,12 +36,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
-    private static final String API_URL = "http://38.226.23.251:8080/v1/chat/completions";
-    private static final String MODEL = "venice";
-    // Chave solicitada pelo proprietário para o APK de teste. Este repositório é público.
-    private static final String DEFAULT_API_KEY = "0c6a87400c5b1b861ebd90b46bc7ef3fa8d2276e7c72892b39634e72f6a287bd";
-    private static final String PREFS = "venice_settings";
-    private static final String KEY_PREF = "api_key";
+    private static final String API_URL = "http://169.58.137.59:8080/v1/chat/completions";
+    private static final String MODEL = "nizy";
+    private static final String API_KEY = BuildConfig.NIZY_API_KEY;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -53,11 +50,11 @@ public class MainActivity extends Activity {
     private TextView sendButton;
     private boolean waiting = false;
 
-    private int bg = Color.rgb(9, 11, 17);
-    private int panel = Color.rgb(18, 22, 32);
-    private int accent = Color.rgb(111, 92, 255);
-    private int text = Color.rgb(242, 244, 250);
-    private int muted = Color.rgb(143, 151, 170);
+    private int bg = Color.BLACK;
+    private int panel = Color.rgb(20, 20, 20);
+    private int accent = Color.WHITE;
+    private int text = Color.WHITE;
+    private int muted = Color.rgb(155, 155, 155);
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -66,7 +63,7 @@ public class MainActivity extends Activity {
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         buildUi();
         addWelcome();
-        if (getApiKey().isEmpty()) main.postDelayed(this::showKeyDialog, 350);
+        if (API_KEY.isEmpty()) connection.setText("  CHAVE DA API NÃO CONFIGURADA NO BUILD");
     }
 
     private void buildUi() {
@@ -80,7 +77,7 @@ public class MainActivity extends Activity {
         header.setPadding(0, dp(6), 0, dp(14));
 
         TextView logo = new TextView(this);
-        logo.setText("V");
+        logo.setText("N");
         logo.setTextSize(22);
         logo.setTypeface(Typeface.DEFAULT_BOLD);
         logo.setTextColor(Color.WHITE);
@@ -91,8 +88,8 @@ public class MainActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(dp(11), 0, 0, 0);
-        TextView name = label("VENICE", 18, text, true);
-        TextView sub = label("SUA INTELIGÊNCIA ARTIFICIAL", 9, muted, true);
+        TextView name = label("NIZY", 18, text, true);
+        TextView sub = label("IA • VPS PRIVADA", 9, muted, true);
         titles.addView(name);
         titles.addView(sub);
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
@@ -100,7 +97,7 @@ public class MainActivity extends Activity {
         TextView settings = label("⚙", 23, text, true);
         settings.setGravity(Gravity.CENTER);
         settings.setBackground(round(panel, 14));
-        settings.setOnClickListener(v -> showKeyDialog());
+        settings.setOnClickListener(v -> { history.put(new JSONObject().put("role","system").put("content","")); Toast.makeText(this, "NIZY conectada à VPS", Toast.LENGTH_SHORT).show(); });
         header.addView(settings, new LinearLayout.LayoutParams(dp(46), dp(44)));
         root.addView(header);
 
@@ -110,7 +107,7 @@ public class MainActivity extends Activity {
         statusBar.setBackground(round(panel, 12));
         TextView dot = label("●", 10, Color.rgb(70, 215, 151), true);
         statusBar.addView(dot);
-        connection = label("  VENICE 24B  •  API CONECTADA", 10, muted, true);
+        connection = label("  VERIFICANDO CONEXÃO COM A VPS", 10, muted, true);
         statusBar.addView(connection);
         root.addView(statusBar);
 
@@ -134,7 +131,7 @@ public class MainActivity extends Activity {
         composer = new EditText(this);
         composer.setTextColor(text);
         composer.setHintTextColor(muted);
-        composer.setHint("Pergunte qualquer coisa à Venice...");
+        composer.setHint("Mensagem para NIZY...");
         composer.setTextSize(15);
         composer.setPadding(dp(8), dp(8), dp(8), dp(8));
         composer.setBackgroundColor(Color.TRANSPARENT);
@@ -163,14 +160,14 @@ public class MainActivity extends Activity {
     }
 
     private void addWelcome() {
-        addMessage(false, "Olá! Eu sou a Venice, sua inteligência artificial particular. Estou conectada ao modelo hospedado na sua VPS. Pode mandar sua primeira pergunta.");
+        addMessage(false, "NIZY está pronta. Envie uma mensagem para começar.");
     }
 
     private void sendMessage() {
         if (waiting) return;
         String prompt = composer.getText().toString().trim();
         if (prompt.isEmpty()) return;
-        if (getApiKey().isEmpty()) { showKeyDialog(); return; }
+        if (API_KEY.isEmpty()) { connection.setText("  CHAVE DA API AUSENTE NO BUILD"); return; }
         composer.setText("");
         addMessage(true, prompt);
         try { history.put(new JSONObject().put("role", "user").put("content", prompt)); }
@@ -192,7 +189,7 @@ public class MainActivity extends Activity {
             conn.setConnectTimeout(20000);
             conn.setReadTimeout(180000);
             conn.setDoOutput(true);
-            conn.setRequestProperty("Authorization", "Bearer " + getApiKey());
+            conn.setRequestProperty("Authorization", "Bearer " + API_KEY);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             conn.setRequestProperty("Accept", "text/event-stream");
 
@@ -241,7 +238,7 @@ public class MainActivity extends Activity {
             }
             if (full.length() == 0) throw new Exception("A API respondeu, mas não enviou texto.");
             history.put(new JSONObject().put("role", "assistant").put("content", full.toString()));
-            main.post(() -> connection.setText("  VENICE 24B  •  RESPOSTA CONCLUÍDA"));
+            main.post(() -> connection.setText("  NIZY • RESPOSTA CONCLUÍDA"));
         } catch (Exception e) {
             String error = e.getMessage() == null ? "Falha de conexão." : e.getMessage();
             main.post(() -> {
@@ -260,7 +257,7 @@ public class MainActivity extends Activity {
         line.setGravity(user ? Gravity.RIGHT : Gravity.LEFT);
         line.setPadding(0, dp(5), 0, dp(9));
 
-        TextView tag = label(user ? "VOCÊ" : "VENICE", 9, user ? accent : Color.rgb(91, 205, 163), true);
+        TextView tag = label(user ? "VOCÊ" : "NIZY", 9, user ? accent : Color.rgb(91, 205, 163), true);
         tag.setPadding(dp(5), 0, dp(5), dp(5));
         line.addView(tag);
 
@@ -274,7 +271,7 @@ public class MainActivity extends Activity {
         if (!user) {
             bubble.setOnLongClickListener(v -> {
                 ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                clipboard.setPrimaryClip(ClipData.newPlainText("Venice", bubble.getText()));
+                clipboard.setPrimaryClip(ClipData.newPlainText("NIZY", bubble.getText()));
                 Toast.makeText(this, "Resposta copiada", Toast.LENGTH_SHORT).show();
                 return true;
             });
@@ -282,38 +279,6 @@ public class MainActivity extends Activity {
         messages.addView(line);
         scrollToBottom();
         return bubble;
-    }
-
-    private void showKeyDialog() {
-        EditText keyInput = new EditText(this);
-        keyInput.setSingleLine(true);
-        keyInput.setTextColor(Color.WHITE);
-        keyInput.setHintTextColor(muted);
-        keyInput.setHint("Cole sua chave API existente");
-        keyInput.setInputType( android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        keyInput.setText(getApiKey());
-        LinearLayout box = new LinearLayout(this);
-        box.setPadding(dp(20), dp(8), dp(20), dp(4));
-        box.addView(keyInput, new LinearLayout.LayoutParams(-1, -2));
-        new AlertDialog.Builder(this)
-                .setTitle("Conectar sua Venice")
-                .setMessage("A URL e o modelo já estão configurados. Cole sua chave API original uma única vez. Ela fica salva somente neste aparelho.")
-                .setView(box)
-                .setNegativeButton("Cancelar", (d, w) -> {})
-                .setPositiveButton("Salvar e conectar", (d, w) -> {
-                    String key = keyInput.getText().toString().trim();
-                    if (key.length() < 20) {
-                        Toast.makeText(this, "Confira a chave API.", Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_PREF, key).apply();
-                    connection.setText("  CHAVE SALVA  •  PRONTA PARA CONVERSAR");
-                    Toast.makeText(this, "API configurada!", Toast.LENGTH_SHORT).show();
-                }).show();
-    }
-
-    private String getApiKey() {
-        return getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_PREF, DEFAULT_API_KEY);
     }
 
     private void scrollToBottom() {
