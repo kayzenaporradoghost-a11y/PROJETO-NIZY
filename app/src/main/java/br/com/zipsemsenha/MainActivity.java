@@ -94,10 +94,10 @@ public class MainActivity extends Activity {
         titles.addView(sub);
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
 
-        TextView settings = label("⚙", 23, text, true);
+        TextView settings = label("＋", 23, text, true);
         settings.setGravity(Gravity.CENTER);
         settings.setBackground(round(panel, 14));
-        settings.setOnClickListener(v -> { history.put(new JSONObject().put("role","system").put("content","")); Toast.makeText(this, "NIZY conectada à VPS", Toast.LENGTH_SHORT).show(); });
+        settings.setOnClickListener(v -> newChat());
         header.addView(settings, new LinearLayout.LayoutParams(dp(46), dp(44)));
         root.addView(header);
 
