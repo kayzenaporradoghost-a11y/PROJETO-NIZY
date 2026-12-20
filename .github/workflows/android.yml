@@ -17,8 +17,19 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Validate API credential
+        run: |
+          if [ -z "$NIZY_API_KEY" ]; then
+            echo "::error::NIZY_API_KEY is missing. Refusing to publish a non-functional APK."
+            exit 1
+          fi
       - name: Build NIZY APK
-        run: gradle --no-daemon assembleDebug
+        run: |
+          gradle --no-daemon assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          echo "APK size: $(stat -c%s "$APK") bytes"
+          unzip -t "$APK" | tail -n 2
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
