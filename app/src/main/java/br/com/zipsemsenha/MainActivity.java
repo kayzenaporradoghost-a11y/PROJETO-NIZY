@@ -163,6 +163,18 @@ public class MainActivity extends Activity {
         addMessage(false, "NIZY está pronta. Envie uma mensagem para começar.");
     }
 
+    private void newChat() {
+        if (waiting) {
+            Toast.makeText(this, "Aguarde a resposta terminar.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        history.put(new JSONObject().put("role", "system").put("content", "Você é NIZY."));
+        while (history.length() > 0) history.remove(0);
+        messages.removeAllViews();
+        addWelcome();
+        connection.setText("  NOVA CONVERSA");
+    }
+
     private void sendMessage() {
         if (waiting) return;
         String prompt = composer.getText().toString().trim();
